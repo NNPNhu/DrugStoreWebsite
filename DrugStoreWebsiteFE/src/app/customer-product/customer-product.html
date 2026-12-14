@@ -1,0 +1,110 @@
+<div class="shop-wrapper">
+  <div class="shop-container">
+    <div class="shop-header-row">
+
+      <div class="shop-search-wrapper">
+        <i class="fa-solid fa-magnifying-glass shop-search-icon"></i>
+        <input type="text" class="shop-search-input" placeholder="Search" (input)="onSearch($event)">
+      </div>
+
+      <i class="fa-solid fa-filter" style="cursor: pointer; font-size: 18px; margin-right: 10px; margin-bottom: 3px;"
+        (click)="toggleFilter()"></i>
+
+      <div class="shop-category-filter" *ngIf="filterCategory">
+        <p>{{filterCategory}} </p>
+        <i (click)="resetFilterCategory()" class="fa-solid fa-xmark"
+          style=" margin-left: 3px; margin-top: 1px; cursor: pointer; color:rgb(179, 162, 162);"></i>
+
+      </div>
+    </div>
+
+    <div class="product-grid" *ngIf="products.length > 0; else noData">
+      <div class="product-card" *ngFor="let product of products" (click)="goToProductDetails(product.id)">
+        <div class="card-image-wrapper">
+          <img [src]="getProductImageUrl(product.imageUrl)" alt="{{ product.name }}" class="card-image"
+            onerror="this.src='/images/default-product.png';" />
+        </div>
+
+        <div class="card-content">
+          <h3 class="product-name" title="{{ product.name }}">
+            {{ product.name }}
+          </h3>
+
+          <p class="product-price">
+            {{ product.price | currency : 'USD' : 'symbol' : '1.0-2' }}
+          </p>
+        </div>
+
+        <div *ngIf="product.isActive == true && product.stock > 0" class="card-footer">
+          <button class="add-to-cart-btn" (click)="addToCart($event, product)">
+            <i class="fas fa-cart-plus"></i> Add to cart
+          </button>
+        </div>
+        <div *ngIf="!product.isActive" class="card-footer">
+          <button class="soldout-btn" disabled> Suspend business</button>
+        </div>
+        <div *ngIf="!product.stock" class="card-footer">
+          <button class="soldout-btn" disabled> Sold out</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="shop-pagination" *ngIf="totalPages > 1">
+      <button class="page-btn prev-next" (click)="onPageChange(currentPage - 1)" [disabled]="currentPage === 1">
+        &laquo; Prev
+      </button>
+
+      <button *ngFor="let p of pages" class="page-btn number" [class.active]="p === currentPage"
+        (click)="onPageChange(p)">
+        {{ p }}
+      </button>
+
+      <button class="page-btn prev-next" (click)="onPageChange(currentPage + 1)"
+        [disabled]="currentPage === totalPages">
+        Next &raquo;
+      </button>
+
+
+
+    </div>
+    <div class="shop-pagination-line"></div>
+    <ng-template #noData>
+      <div class="no-data">
+        <p>There is nothing now!</p>
+      </div>
+    </ng-template>
+  </div>
+</div>
+
+<div class="shop-filter-panel" [class.show]="showFilter">
+
+  <div class="shop-filter-content">
+
+    <h3 style="margin-bottom: 10px;">Filter by</h3>
+
+    <mat-form-field style="width: 358px;">
+      <mat-label>Category</mat-label>
+      <mat-select [(ngModel)]="selectedCategoryId">
+        @for (category of categories; track category) {
+        <mat-option [value]="category.value">{{category.viewValue}}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+
+    <h4 style="margin-bottom: 5px;">Price</h4>
+
+    <div class="shop-price-row">
+      <input type="text" class="shop-input" placeholder="Min price" [(ngModel)]="minPrice">
+      <span style="margin: 0 5px;">-</span>
+      <input type="text" class="shop-input" placeholder="Max price" [(ngModel)]="maxPrice">
+    </div>
+
+  </div>
+
+  <div class="shop-filter-footer">
+    <button type="button" class="shop-button-reset" (click)="reset()">Reset</button>
+    <button type="button" class="shop-button-apply" (click)="applyFilter()">Apply</button>
+  </div>
+
+</div>
